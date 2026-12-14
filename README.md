@@ -24,10 +24,23 @@ and TypeScript. This is a frontend-first demo — all listings are mock data.
 ```bash
 npm install
 npm run dev     # development server on http://localhost:3000
-npm run build   # production build (all listing pages prerendered)
-npm start       # serve the production build
+npm run build   # static export → out/ folder
+npx serve out   # preview the production build locally
 npm run lint    # eslint
 ```
+
+## Deployment (GitHub Pages)
+
+The app is configured as a **static export** (`output: 'export'` in
+`next.config.ts`), so it runs on any static host. GitHub Pages deploys
+automatically via `.github/workflows/deploy.yml`:
+
+1. Push to `main` — the workflow builds the export and deploys it.
+2. One-time setup: repo **Settings → Pages → Source → GitHub Actions**.
+3. The site goes live at `https://mood-off.github.io/Rent-a-Room/`.
+
+The workflow sets `BASE_PATH=/Rent-a-Room` at build time to match the repo
+name — update it in `.github/workflows/deploy.yml` if the repo is renamed.
 
 ## Project structure
 
@@ -47,8 +60,9 @@ lib/
 
 ## Notes
 
-- Images come from `picsum.photos` (configured in `next.config.ts`
-  under `images.remotePatterns`).
-- Next.js 16 rules that matter here: `params`/`searchParams` are promises, and
-  with `cacheComponents` enabled dynamic reads must sit inside `<Suspense>`
-  or be prerendered via `generateStaticParams`.
+- Images come from `picsum.photos` and are served unoptimized (a static
+  export has no image optimizer).
+- `cacheComponents` / `partialPrefetching` are disabled because they are not
+  supported with static exports (per the Next.js docs).
+- Next.js 16 rules that matter here: `params`/`searchParams` are promises and
+  must be read inside `<Suspense>` or prerendered via `generateStaticParams`.
